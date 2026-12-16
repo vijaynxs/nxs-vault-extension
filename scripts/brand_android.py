@@ -288,3 +288,18 @@ for f in source_files({".kt"}):
             shown += 1
 print("---- end of audit ----")
 print("NXS Vault Android branding complete")
+# 7. Hide personal Folders (NXS uses collections only) ---------------------------------------
+V = "app/src/main/kotlin/com/x8bit/bitwarden/ui/vault"
+# 7a. Vault screen: no "Folders" section
+patch(f"{V}/feature/vault/VaultContent.kt",
+      "if (state.folderItems.isNotEmpty()) {",
+      "if (false && state.folderItems.isNotEmpty()) { // NXS: folders hidden")
+# 7b. Add / edit item: no "Folder" picker
+patch_re(f"{V}/feature/addedit/VaultAddEditItemContent.kt",
+         r"^(\s*)item \{(\s*Spacer\(modifier = Modifier\.height\(height = 8\.dp\)\)\s*BitwardenTextSelectionButton\(\s*label = stringResource\(\s*id = vfo1Foundation\(BitwardenString\.my_folder, BitwardenString\.folder\))",
+         r"\1if (false) item { // NXS: folder picker hidden\2")
+# 7c. "+" menu: no "Folder" option
+patch(f"{V}/components/VaultItemSelectionDialog.kt",
+      ".filterNot { excludedOptions.contains(it) }",
+      ".filterNot { excludedOptions.contains(it) || it == CreateVaultItemType.FOLDER }")
+print("folders hidden")
