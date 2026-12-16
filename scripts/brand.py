@@ -328,3 +328,25 @@ print("---- end of second audit ----")
 # 10. Right-click (context) menu title
 patch_all("apps/browser/src/autofill/browser/main-context-menu-handler.ts", 'title: "Bitwarden",', f'title: "{NAME}",')
 print("NXS Vault branding complete")
+# 11. Hide personal Folders (NXS uses collections only) ---------------------------------------
+VP = "apps/browser/src/vault/popup"
+# 11a. Vault filters: no "Folder" filter chip
+patch_all(f"{VP}/components/vault/vault-list-filters/vault-list-filters.component.html",
+          "@if (folders.length) {", "@if (false && folders.length) {")
+# 11b. "New" menu (top) and "+" button menu: no "Folder" option
+patch_re(f"{VP}/components/vault/new-item-dropdown/new-item-dropdown.component.html",
+         r"@if \(\(cipherMenuItems\$ \| async\)\?\.length\) \{\s*<bit-menu-divider></bit-menu-divider>\s*\}\s*"
+         r"<button type=\"button\" bitMenuItem \(click\)=\"openFolderDialog\(\)\">.*?</button>", "")
+patch_re(f"{VP}/components/vault/vault-fab/vault-fab.component.html",
+         r"<button type=\"button\" bitMenuItem \(click\)=\"openFolderDialog\(\)\" slot=\"footer\">.*?</button>", "")
+# 11c. Settings > Vault: no "Folders" page link
+patch_re(f"{VP}/settings/vault-settings.component.html",
+         r"<bit-item>\s*<a bit-item-content routerLink=\"/folders\">.*?</bit-item>", "")
+# 11d. Add / edit item: no "Folder" field
+patch_re("libs/vault/src/cipher-form/components/item-details/item-details-section.component.html",
+         r"@if \(!config\.hideIndividualVaultFields\) \{(\s*<bit-form-field disableMargin>\s*<bit-label>\{\{ \"folder\")",
+         r"@if (false) {\1")
+# 11e. Item view: no "No folder" line
+patch_all("libs/vault/src/cipher-view/item-details/item-details-v2.component.html",
+          "@if (allItems().length === 0) {", "@if (false && allItems().length === 0) {")
+print("folders hidden")
